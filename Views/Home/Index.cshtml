@@ -1,0 +1,150 @@
+@model ChartViewModel
+@{
+    ViewData["Title"] = "予測チャート";
+}
+
+<div class="hero">
+    <h1>@Model.CompanyName <span class="ticker-code">@Model.Ticker</span></h1>
+    <p class="subtitle">過去の終値 + 今後30日間のAI予測(統計モデルによる推定レンジ)</p>
+
+    @if (Model.IsLiveData)
+    {
+        <p class="data-source live">LIVE — stooq.com から取得した実データ</p>
+    }
+    else
+    {
+        <p class="data-source fallback">SAMPLE — @Model.DataNote</p>
+    }
+</div>
+
+@if (Model.Forecast.Count == 0)
+{
+    <p class="warning">履歴データが不足しているため予測を生成できません(30日分以上のデータが必要です)。</p>
+}
+
+<div class="chart-card">
+    <canvas id="forecastChart" height="120"></canvas>
+</div>
+
+<div class="legend-row">
+    <span class="item"><span class="swatch actual"></span>実績終値</span>
+    <span class="item"><span class="swatch forecast"></span>AI予測値</span>
+    <span class="item"><span class="swatch band"></span>95%信頼区間</span>
+</div>
+
+<section class="legend-note">
+    <p>
+        <strong>この予測について:</strong> 過去の値動きパターン(SSA: 特異スペクトル分析)を統計的に延長した推定であり、
+        決算発表・ニュース・市場全体の変動などは考慮していません。投資判断はご自身の責任で行ってください。
+    </p>
+</section>
+
+@section Scripts {
+    <script>
+        const historyLabels = @Html.Raw(Json.Serialize(Model.History.Select(h => h.Date.ToString("yyyy-MM-dd"))));
+        const historyValues = @Html.Raw(Json.Serialize(Model.History.Select(h => h.Close)));
+
+        const forecastLabels = @Html.Raw(Json.Serialize(Model.Forecast.Select(f => f.Date.ToString("yyyy-MM-dd"))));
+        const forecastValues = @Html.Raw(Json.Serialize(Model.Forecast.Select(f => f.PredictedClose)));
+        const forecastLower  = @Html.Raw(Json.Serialize(Model.Forecast.Select(f => f.LowerBound)));
+        const forecastUpper  = @Html.Raw(Json.Serialize(Model.Forecast.Select(f => f.UpperBound)));
+
+        const allLabels = historyLabels.concat(forecastLabels);
+
+        // Pad each series with nulls so history and forecast line up on one shared timeline.
+        const pad = (arr, before, after) => new Array(before).fill(null).concat(arr).concat(new Array(after).fill(null));
+
+        const historySeries = pad(historyValues, 0, forecastValues.length);
+        const forecastSeries = pad(forecastValues, historyValues.length, 0);
+        const lowerSeries = pad(forecastLower, historyValues.length, 0);
+        const upperSeries = pad(forecastUpper, historyValues.length, 0);
+
+        // Design tokens, mirrored from site.css (Chart.js can't read CSS vars directly on canvas).
+        const COLOR_INK       = '#F4EDF3';
+        const COLOR_INK_SOFT  = '#A99BB4';
+        const COLOR_MINT      = '#35E6BC';
+        const COLOR_PINK      = '#FF6FA0';
+        const COLOR_PINK_SOFT = 'rgba(255, 111, 160, 0.16)';
+        const COLOR_GRID      = '#322A3C';
+        const COLOR_TOOLTIP_BG = '#241D30';
+        const FONT_MONO       = "'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace";
+
+        const ctx = document.getElementById('forecastChart');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: allLabels,
+                datasets: [
+                    {
+                        label: '信頼区間(上限)',
+                        data: upperSeries,
+                        borderWidth: 0,
+                        pointRadius: 0,
+                        backgroundColor: COLOR_PINK_SOFT,
+                        fill: '+1'
+                    },
+                    {
+                        label: '信頼区間(下限)',
+                        data: lowerSeries,
+                        borderWidth: 0,
+                        pointRadius: 0,
+                        backgroundColor: COLOR_PINK_SOFT,
+                        fill: false
+                    },
+                    {
+                        label: '実績終値',
+                        data: historySeries,
+                        borderColor: COLOR_MINT,
+                        backgroundColor: COLOR_MINT,
+                        borderWidth: 2.5,
+                        pointRadius: 0,
+                        tension: 0.15
+                    },
+                    {
+                        label: 'AI予測値',
+                        data: forecastSeries,
+                        borderColor: COLOR_PINK,
+                        backgroundColor: COLOR_PINK,
+                        borderWidth: 2.5,
+                        borderDash: [7, 5],
+                        pointRadius: 0,
+                        tension: 0.15
+                    }
+                ]
+            },
+            options: {
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: false }, // custom legend row below the card instead
+                    tooltip: {
+                        backgroundColor: COLOR_TOOLTIP_BG,
+                        titleColor: COLOR_INK,
+                        bodyColor: COLOR_INK,
+                        titleFont: { family: FONT_MONO, size: 11 },
+                        bodyFont: { family: FONT_MONO, size: 12 },
+                        padding: 10,
+                        cornerRadius: 8,
+                        displayColors: false
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { maxTicksLimit: 10, font: { family: FONT_MONO, size: 11 }, color: COLOR_INK_SOFT },
+                        grid: { color: COLOR_GRID, drawTicks: false }
+                    },
+                    y: {
+                        ticks: { font: { family: FONT_MONO, size: 11 }, color: COLOR_INK_SOFT },
+                        grid: { color: COLOR_GRID, drawTicks: false },
+                        title: {
+                            display: true,
+                            text: '株価 (円)',
+                            font: { family: FONT_MONO, size: 11 },
+                            color: COLOR_INK_SOFT
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

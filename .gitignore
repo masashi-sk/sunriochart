@@ -1,0 +1,13 @@
+## .NET / Visual Studio build output
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+## Generated ML model (recreated on every run, not source)
+Data/sunriochart_model.zip
+
+## OS junk
+.DS_Store
+Thumbs.db

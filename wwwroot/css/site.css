@@ -1,0 +1,250 @@
+/* ========================================================================
+   sunriochart — design tokens (dark terminal)
+   Concept: Sanrio's soft, rounded brand world collides with a late-night
+   trading terminal. Headlines stay rounded and playful; every number,
+   axis label, and legend runs in tabular monospace, glowing softly
+   against deep plum-black.
+   ======================================================================== */
+
+:root {
+    --bg: #15101C;
+    --card: #1E1828;
+    --card-raised: #241D30;
+    --ink: #F4EDF3;
+    --ink-soft: #A99BB4;
+    --ink-faint: #6B5F76;
+
+    --pink: #FF6FA0;
+    --pink-soft: rgba(255, 111, 160, 0.14);
+    --pink-glow: rgba(255, 111, 160, 0.35);
+    --mint: #35E6BC;
+    --mint-soft: rgba(53, 230, 188, 0.14);
+    --mint-glow: rgba(53, 230, 188, 0.30);
+    --grid-line: #322A3C;
+    --coral: #FF7A87;
+    --coral-soft: rgba(255, 122, 135, 0.14);
+
+    --radius-lg: 20px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow-card: 0 20px 44px -20px rgba(0, 0, 0, 0.6);
+
+    --font-display: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+    --font-body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+    --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    background: var(--bg);
+    background-image:
+        radial-gradient(circle at 10% -10%, var(--pink-soft) 0%, transparent 42%),
+        radial-gradient(circle at 100% 15%, var(--mint-soft) 0%, transparent 38%);
+    background-attachment: fixed;
+    color: var(--ink);
+    line-height: 1.6;
+}
+
+/* ---------- topbar ---------- */
+.topbar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 20px 28px;
+    background: var(--card);
+    border-bottom: 1px solid var(--grid-line);
+}
+.brand {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: 0.2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+}
+.brand-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--pink), var(--mint));
+    box-shadow: 0 0 12px var(--pink-glow), 0 0 12px var(--mint-glow);
+    flex-shrink: 0;
+}
+.brand-tagline {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: var(--ink-faint);
+}
+
+/* ---------- layout ---------- */
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px 24px;
+}
+
+/* ---------- hero ---------- */
+.hero {
+    margin-bottom: 28px;
+}
+h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(26px, 4vw, 36px);
+    margin: 0 0 4px;
+    letter-spacing: 0.2px;
+    color: var(--ink);
+}
+.ticker-code {
+    font-family: var(--font-mono);
+    font-size: 0.55em;
+    color: var(--ink-soft);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+.subtitle {
+    color: var(--ink-soft);
+    margin: 0 0 14px;
+    font-size: 14.5px;
+}
+
+/* ---------- status pills ---------- */
+.data-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+    border: 1px solid transparent;
+}
+.data-source::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+.data-source.live {
+    background: var(--mint-soft);
+    color: var(--mint);
+    border-color: rgba(53, 230, 188, 0.25);
+}
+.data-source.live::before { background: var(--mint); box-shadow: 0 0 8px var(--mint-glow); }
+.data-source.fallback {
+    background: var(--coral-soft);
+    color: var(--coral);
+    border-color: rgba(255, 122, 135, 0.25);
+}
+.data-source.fallback::before { background: var(--coral); box-shadow: 0 0 8px rgba(255,122,135,0.35); }
+
+.warning {
+    font-family: var(--font-body);
+    background: var(--coral-soft);
+    border: 1px solid rgba(255, 122, 135, 0.3);
+    color: var(--coral);
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+}
+
+/* ---------- chart card ---------- */
+.chart-card {
+    background: var(--card);
+    border: 1px solid var(--grid-line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 24px 22px 16px;
+    margin: 22px 0;
+}
+
+/* ---------- legend row ---------- */
+.legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 2px 4px 18px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-soft);
+}
+.legend-row .item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+.legend-row .swatch {
+    width: 18px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+}
+.legend-row .swatch.actual { background: var(--mint); box-shadow: 0 0 6px var(--mint-glow); }
+.legend-row .swatch.forecast {
+    background: repeating-linear-gradient(to right, var(--pink) 0 6px, transparent 6px 10px);
+}
+.legend-row .swatch.band { background: var(--pink-soft); border: 1px solid var(--pink); height: 10px; }
+
+/* ---------- notes / disclaimer card ---------- */
+.legend-note {
+    background: var(--card);
+    border: 1px solid var(--grid-line);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+}
+.legend-note strong { color: var(--ink); }
+
+/* ---------- footer ---------- */
+.footer {
+    max-width: 900px;
+    margin: 8px auto 40px;
+    padding: 0 20px;
+}
+.footer p {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    text-align: center;
+    line-height: 1.7;
+}
+
+/* ---------- focus visibility (accessibility floor) ---------- */
+a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--pink);
+    outline-offset: 2px;
+}
+
+/* ---------- motion ---------- */
+.chart-card, .hero {
+    animation: rise 0.5s ease both;
+}
+.legend-note { animation: rise 0.5s 0.08s ease both; }
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .chart-card, .hero, .legend-note { animation: none; }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 560px) {
+    .topbar { padding: 16px 18px; }
+    .container { padding: 28px 14px 16px; }
+    .chart-card { padding: 18px 14px 10px; }
+}
