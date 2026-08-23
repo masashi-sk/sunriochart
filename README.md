@@ -1,5 +1,5 @@
 # sunriochart
-  
+          
 ASP.NET Core (.NET 8) MVC app that charts a stock's price history and projects
 it forward ~30 days using ML.NET's SSA (Singular Spectrum Analysis) time-series
 forecaster, displayed with Chart.js.
