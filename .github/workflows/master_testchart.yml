@@ -21,13 +21,13 @@ jobs:
           dotnet-version: '8.x'
 
       - name: Restore
-        run: dotnet restore sunriochart/sunriochart.csproj
+        run: dotnet restore sunriochart.csproj
 
       - name: Build
-        run: dotnet build sunriochart/sunriochart.csproj --configuration Release
+        run: dotnet build sunriochart.csproj --configuration Release
 
       - name: Publish
-        run: dotnet publish sunriochart/sunriochart.csproj --configuration Release --output ./publish
+        run: dotnet publish sunriochart.csproj --configuration Release --output ./publish
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
