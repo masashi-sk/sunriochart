@@ -24,10 +24,10 @@ jobs:
         run: dotnet restore
 
       - name: Build
-        run: dotnet build --configuration Release
+        run: dotnet build sunriochart/sunriochart.csproj --configuration Release
 
       - name: Publish
-        run: dotnet publish -c Release -o ./publish
+        run: dotnet publish sunriochart/sunriochart.csproj --configuration Release --output ./publish
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -61,4 +61,4 @@ jobs:
         with:
           app-name: 'testchart'
           slot-name: 'Production'
-          package: ./published-app
+          package: ./published-app/published-app
